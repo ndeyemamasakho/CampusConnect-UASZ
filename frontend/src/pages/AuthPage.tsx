@@ -49,8 +49,10 @@ function AuthScreen({ onAuthenticated, notice }: { onAuthenticated: (session: Se
     <section aria-labelledby="auth-story-title" className="auth-art flex flex-col justify-between p-7 sm:p-10 lg:p-12">
       <div className="auth-orbit" aria-hidden="true" />
       <Link aria-label="CampusConnect, accueil" className="relative z-10 inline-flex w-fit items-center gap-3" to="/">
-        <span className="grid size-11 place-items-center rounded-2xl border border-campus-light/30 bg-campus-light/10 text-lg font-black text-campus-light">C.</span>
-        <span><span className="block text-sm font-bold tracking-wide text-campus-light">CampusConnect</span><span className="block text-[11px] text-campus-light/70">UASZ · Ziguinchor</span></span>
+        <img src="/images/campusconnect-icon.png" alt="CampusConnect" className="size-12 object-contain bg-transparent rounded-none" />
+          <span className="text-lg font-bold tracking-tight text-campus-light">
+            CampusConnect <span className="font-medium">UASZ</span>
+          </span>
       </Link>
 
       <div className="auth-story-copy relative z-10 my-10">

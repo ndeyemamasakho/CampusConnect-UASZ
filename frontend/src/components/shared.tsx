@@ -69,10 +69,10 @@ export function Header({ user, token, onSignOut }: { user?: Session['user']; tok
     <motion.header animate={{ opacity: 1, y: 0 }} className="app-header border-b border-emerald-950/10 bg-white/90" initial={{ opacity: 0, y: -8 }}>
       <nav className="header-inner mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
         <Link className="brand-link flex items-center gap-3" to="/" aria-label="CampusConnect, accueil">
-          <span className="brand-mark grid size-10 place-items-center rounded-2xl text-lg font-bold text-white">C</span>
-          <span>
-            <span className="block font-bold tracking-tight text-emerald-950">CampusConnect</span>
-            <span className="hidden text-xs text-stone-500 sm:block">Université Assane Seck de Ziguinchor</span>
+          <img src="/images/campusconnect-icon.png" alt="CampusConnect" className="size-12 shrink-0 object-contain bg-transparent" />
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-bold tracking-tight text-emerald-950">CampusConnect</span>
+            <span className="text-xs font-medium text-stone-500">UASZ</span>
           </span>
         </Link>
         {user && onSignOut && (
