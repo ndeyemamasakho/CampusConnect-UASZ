@@ -1,7 +1,13 @@
-import type { AcademicResource, AuthResponse, CampusClassified, CampusEvent, CampusPoll, CampusQuiz, ChatMessage, ClassifiedCategory, Comment, Contact, Conversation, ModerationReport, Page, Post, PublicProfile, ReportAction, ReportedContentType, ReportReason, ResourceType, Session, UploadedFile, UserProfile } from './types'
+﻿import type { AcademicResource, AuthResponse, CampusClassified, CampusEvent, CampusPoll, CampusQuiz, ChatMessage, ClassifiedCategory, Comment, Contact, Conversation, ModerationReport, Page, Post, PublicProfile, ReportAction, ReportedContentType, ReportReason, ResourceType, Session, UploadedFile, UserProfile } from './types'
 
 export class ApiError extends Error {}
 export const SESSION_EXPIRED_EVENT = 'campusconnect:session-expired'
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`
+}
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(init.headers)
@@ -10,17 +16,17 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
 
   let response: Response
   try {
-    response = await fetch(path, { ...init, headers })
+    response = await fetch(apiUrl(path), { ...init, headers })
   } catch {
-    throw new ApiError('Impossible de joindre le serveur. Vérifiez que l’API est démarrée.')
+    throw new ApiError('Impossible de joindre le serveur. VÃ©rifiez que lâ€™API est dÃ©marrÃ©e.')
   }
 
   if (!response.ok) {
     let message = response.status === 401
-      ? 'Votre session a expiré. Connectez-vous à nouveau.'
+      ? 'Votre session a expirÃ©. Connectez-vous Ã  nouveau.'
       : response.status === 403
-        ? 'Vous n’avez pas l’autorisation d’effectuer cette action.'
-        : `La requête a échoué (${response.status}).`
+        ? 'Vous nâ€™avez pas lâ€™autorisation dâ€™effectuer cette action.'
+        : `La requÃªte a Ã©chouÃ© (${response.status}).`
     if (response.status === 401 && token && typeof window !== 'undefined') {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
     }
@@ -87,15 +93,19 @@ export function uploadFile(token: string, file: File, purpose: 'post' | 'resourc
 
 export async function fetchUploadedFile(token: string, id: string): Promise<Blob> {
   let response: Response
-  try { response = await fetch(`/api/uploads/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` } }) }
-  catch { throw new ApiError('Impossible de joindre le serveur. Vérifiez que l’API est démarrée.') }
+  try {
+    response = await fetch(apiUrl(`/api/uploads/${encodeURIComponent(id)}`), {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+  } catch {
+    throw new ApiError('Impossible de joindre le serveur. Vérifiez que l’API est démarrée.')
+  }
   if (!response.ok) {
     if (response.status === 401 && typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
     throw new ApiError(response.status === 401 ? 'Votre session a expiré. Connectez-vous à nouveau.' : `Le fichier n’a pas pu être chargé (${response.status}).`)
   }
   return response.blob()
 }
-
 export function createPost(token: string, content: string, mediaUrl?: string, attachmentId?: string): Promise<Post> {
   return request<Post>('/api/posts', {
     method: 'POST',
@@ -266,3 +276,4 @@ export function createClassified(token: string, classified: {
 export function closeClassified(token: string, id: string): Promise<CampusClassified> {
   return request<CampusClassified>(`/api/classifieds/${encodeURIComponent(id)}/close`, { method: 'POST' }, token)
 }
+
